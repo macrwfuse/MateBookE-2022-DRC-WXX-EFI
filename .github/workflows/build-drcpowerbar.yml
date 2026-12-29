@@ -34,8 +34,8 @@ jobs:
             <key>CFBundleName</key><string>DRCPowerBar</string>
             <key>CFBundleDisplayName</key><string>DRCPowerBar</string>
             <key>CFBundleIdentifier</key><string>com.macrwfuse.drcpowerbar</string>
-            <key>CFBundleVersion</key><string>0.8.13</string>
-            <key>CFBundleShortVersionString</key><string>0.8.13</string>
+            <key>CFBundleVersion</key><string>0.8.14</string>
+            <key>CFBundleShortVersionString</key><string>0.8.14</string>
             <key>CFBundleExecutable</key><string>DRCPowerBar</string>
             <key>CFBundlePackageType</key><string>APPL</string>
             <key>LSMinimumSystemVersion</key><string>10.13</string>

@@ -52,6 +52,19 @@ function getLaunchAgentPath() {
     return ObjC.unwrap($.NSHomeDirectory()) + LAUNCH_AGENT_REL;
 }
 
+function launchedViaAgent() {
+    var v = $.NSProcessInfo.processInfo.environment.objectForKey($("XPC_SERVICE_NAME"));
+    return v && ObjC.unwrap(v) === "com.drc.powerbar";
+}
+
+function relaunchViaAgent() {
+    setAutoStart(true);
+    runShell(
+        'launchctl bootout gui/$(id -u)/com.drc.powerbar 2>/dev/null; ' +
+        'launchctl bootstrap gui/$(id -u) "$HOME/Library/LaunchAgents/com.drc.powerbar.plist"'
+    );
+}
+
 function isAutoStartEnabled() {
     return $.NSFileManager.defaultManager.fileExistsAtPath($(getLaunchAgentPath()));
 }
@@ -313,12 +326,19 @@ ObjC.registerSubclass({
 });
 
 function main() {
+    // LaunchServices 直启（双击/open）时 launcher exec 成 osascript 后 App 身份丢失，
+    // 状态栏项挂不上去；统一改由 LaunchAgent 拉起。
+    if (!launchedViaAgent()) {
+        relaunchViaAgent();
+        return;
+    }
+
     var app = $.NSApplication.sharedApplication;
     app.setActivationPolicy($.NSApplicationActivationPolicyAccessory);
 
     var ctrl = $.DRCPowerBarController.alloc.init;
 
-    statusItem = $.NSStatusBar.systemStatusBar.statusItemWithLength($.NSVariableStatusItemLength);
+    statusItem = $.NSStatusBar.systemStatusBar.statusItemWithLength(-1.0); // NSVariableStatusItemLength
     setStatusTitle("DRC ...");
 
     menu = $.NSMenu.alloc.init;
