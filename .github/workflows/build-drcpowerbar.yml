@@ -1,0 +1,66 @@
+name: Build DRCPowerBar.app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-drcpowerbar.yml"
+      - "tools/DRCPowerBar/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: List sources
+        run: ls -la tools/DRCPowerBar
+
+      - name: Build DRCPowerBar.app bundle
+        run: |
+          set -euo pipefail
+          APP="DRCPowerBar.app"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          cat > "$APP/Contents/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>DRCPowerBar</string>
+            <key>CFBundleDisplayName</key><string>DRCPowerBar</string>
+            <key>CFBundleIdentifier</key><string>com.macrwfuse.drcpowerbar</string>
+            <key>CFBundleVersion</key><string>0.8.13</string>
+            <key>CFBundleShortVersionString</key><string>0.8.13</string>
+            <key>CFBundleExecutable</key><string>DRCPowerBar</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>LSMinimumSystemVersion</key><string>10.13</string>
+            <key>LSUIElement</key><true/>
+            <key>NSHighResolutionCapable</key><true/>
+            <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+          </dict>
+          </plist>
+          PLIST
+          cp tools/DRCPowerBar/powerbar.js "$APP/Contents/Resources/powerbar.js"
+          cat > "$APP/Contents/MacOS/DRCPowerBar" <<'LAUNCHER'
+          #!/bin/sh
+          SCRIPT="$(cd "$(dirname "$0")/../Resources" && pwd)/powerbar.js"
+          exec /usr/bin/osascript -l JavaScript "$SCRIPT"
+          LAUNCHER
+          chmod +x "$APP/Contents/MacOS/DRCPowerBar"
+          plutil -lint "$APP/Contents/Info.plist"
+          zip -qry DRCPowerBar-app.zip "$APP"
+          shasum -a 256 DRCPowerBar-app.zip | tee DRCPowerBar-app.zip.sha256
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DRCPowerBar.app
+          path: |
+            DRCPowerBar-app.zip
+            DRCPowerBar-app.zip.sha256
+          if-no-files-found: error
