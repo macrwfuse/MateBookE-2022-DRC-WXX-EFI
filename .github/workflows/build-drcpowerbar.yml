@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -52,9 +52,9 @@ jobs:
           exec /usr/bin/osascript -l JavaScript "$SCRIPT"
           LAUNCHER
           chmod +x "$APP/Contents/MacOS/DRCPowerBar"
-          plutil -lint "$APP/Contents/Info.plist"
+          python3 -c "import plistlib; plistlib.load(open('$APP/Contents/Info.plist','rb'))"
           zip -qry DRCPowerBar-app.zip "$APP"
-          shasum -a 256 DRCPowerBar-app.zip | tee DRCPowerBar-app.zip.sha256
+          sha256sum DRCPowerBar-app.zip | tee DRCPowerBar-app.zip.sha256
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
